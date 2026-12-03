@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "deepfrost",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "serve", "-l", "5173", "."],
+      "port": 5173
+    },
+    {
+      "name": "aimsim-site",
+      "runtimeExecutable": "../ogra/aimsim/.venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "../ogra/aimsim/docs"],
+      "port": 8765
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+/* ===================== SIDE RAIL ===================== */
+.rail {
+  position: fixed; left: 9px; top: 50%; z-index: 465;
+  width: 18px; height: min(60vh, 460px); transform: translateY(-50%);
+  border-radius: 12px;
+  /* glass tube with a lit edge, so it reads as a solid 3D bar */
+  background: linear-gradient(90deg, #05080d 0%, #24405e 32%, #5d86ad 46%, #142a42 70%, #04070b 100%);
+  box-shadow: 0 18px 34px rgba(0,0,0,0.6), inset 0 2px 3px rgba(255,255,255,0.35), inset 0 -3px 6px rgba(0,0,0,0.7);
+}
+.rail__fill {
+  position: absolute; left: 3px; right: 3px; top: 9px; bottom: 9px; border-radius: 8px;
+  background: linear-gradient(90deg, #4f8fd0, #dff1ff 45%, #6fb2ea 70%, #2f6aa8);
+  box-shadow: 0 0 14px rgba(143,185,229,0.75);
+  transform-origin: top; transform: scaleY(0); will-change: transform;
+}
+.rail__orb {
+  position: absolute; left: 50%; top: 9px; width: 28px; height: 28px; margin: -14px 0 0 -14px;
+  border-radius: 50%; pointer-events: none; z-index: 3; will-change: transform;
+  background: radial-gradient(circle at 34% 30%, #fff 0%, #cfe8ff 18%, #5f9bd4 55%, #14365c 100%);
+  box-shadow: 0 0 22px rgba(143,185,229,0.9), 0 8px 14px rgba(0,0,0,0.55);
+}
+.rail__stop {
+  position: absolute; left: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; z-index: 2;
+  display: grid; place-items: center;
+}
+.rail__stop::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #7f9bb8 60%, #25384d);
+  transition: transform 0.35s var(--ease);
+}
+.rail__stop:hover::before, .rail__stop:focus-visible::before { transform: scale(1.7); }
+.rail__label {
+  position: absolute; left: 34px; white-space: nowrap; pointer-events: none;
+  padding: 0.35rem 0.7rem; border-radius: 999px; border: 1px solid var(--hairline);
+  background: rgba(8,16,28,0.92); color: var(--snow);
+  font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+  opacity: 0; transform: translateX(-8px); transition: opacity 0.3s, transform 0.35s var(--ease);
+}
+.rail__stop:hover .rail__label, .rail__stop:focus-visible .rail__label { opacity: 1; transform: none; }
+
+/* ===================== DRIFTING CRYSTALS ===================== */
+.drift { position: fixed; inset: 0; z-index: 340; pointer-events: none; overflow: hidden; perspective: 600px; }
+.drift__slot { position: absolute; will-change: transform; }
+.drift__flake {
+  display: block; width: 100%; aspect-ratio: 1; color: var(--ice); opacity: 0.42;
+  animation: tumble 14s linear infinite;
+}
+@keyframes tumble {
+  0% { transform: rotate3d(1, 1, 0.4, 0deg) translateX(0); }
+  50% { transform: rotate3d(1, 1, 0.4, 180deg) translateX(10px); }
+  100% { transform: rotate3d(1, 1, 0.4, 360deg) translateX(0); }
+}
+
+/* ===================== SIDE REVEALS ===================== */
+.page { overflow: hidden; }
+.fx { opacity: 0; transition: opacity 0.8s var(--ease), transform 0.9s var(--ease); }
+.fx--l { transform: translate3d(-70px, 0, 0); }
+.fx--r { transform: translate3d(70px, 0, 0); }
+.fx.is-in { opacity: 1; transform: none; }
+
+/* ===================== 3D MODEL ===================== */
+.model__stage {
+  position: relative; height: min(70vh, 620px); min-height: 360px; overflow: hidden;
+  border-radius: 24px; border: 1px solid var(--hairline);
+  background: radial-gradient(120% 90% at 50% 0%, #1d4a55 0%, #0d2138 45%, #070c14 100%);
+}
+.model__stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.model__stage canvas:active { cursor: grabbing; }
+.model__tools {
+  position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); display: flex; gap: 0.5rem;
+  flex-wrap: wrap; justify-content: center; max-width: calc(100% - 1.6rem);
+}
+.model__tools button {
+  min-width: 44px; height: 44px; padding: 0 1rem; border-radius: 999px;
+  border: 1px solid var(--hairline); background: rgba(8,16,28,0.82); color: var(--snow);
+  font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
+}
+.model__tools button.is-on { background: var(--snow); color: var(--navy); }
+.model__fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; text-align: center; color: var(--txt-dim); }
+.model__fallback[hidden] { display: none; }
+.model__walkhint {
+  position: absolute; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 2;
+  padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--hairline);
+  background: rgba(8,16,28,0.82); color: var(--snow);
+  font-size: 0.68rem; letter-spacing: 0.08em; text-align: center; max-width: calc(100% - 2rem);
+}
+.model__walkhint[hidden] { display: none; }
+
+.model__intro, .model__death {
+  position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 0.9rem; padding: 2rem;
+  background: rgba(4,9,16,0.6); backdrop-filter: blur(6px);
+}
+.model__intro[hidden], .model__death[hidden] { display: none; }
+.model__intro h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.6rem, 4vw, 2.3rem); margin: 0; }
+.model__intro p, .model__death p { color: var(--txt-dim); max-width: 32ch; margin: 0; }
+.model__intro-alt {
+  background: none; border: none; color: var(--txt-dim); text-decoration: underline;
+  text-underline-offset: 3px; font-size: 0.8rem; letter-spacing: 0.04em;
+}
+.model__intro-alt:hover { color: var(--snow); }
+.model__death { background: rgba(70,10,10,0.55); }
+.model__death p { color: var(--snow); font-size: 1.1rem; }
+
+.model__stage:fullscreen, .model__stage:-webkit-full-screen {
+  height: 100vh; width: 100vw; border-radius: 0;
+}
+
+.tile--wide { grid-column: 1 / -1; aspect-ratio: 5 / 1; min-height: 110px; }
+.mobile-menu { gap: 0.9rem; }
+.mobile-menu__item { font-size: 2rem; }
+.mobile-menu.is-open .mobile-menu__item:nth-child(8) { transition-delay: 0.5s; }
+
+@media (max-width: 760px) {
+  .rail, .drift { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drift { display: none; }
+  .fx { opacity: 1; transform: none; transition: none; }
+}
+
+/* arrows sit above the room card, never on it */
+.house__arrow { top: 31%; }

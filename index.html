@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="DEEPFROST — Nordkyn. A black-timber residence on a Norwegian fjord. Eleven metres of glass facing north." />
+  <title>DEEPFROST — Nordkyn</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/extras.css" />
+</head>
+<body>
+
+  <!-- ===================== PRELOADER ===================== -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader__inner">
+      <div class="preloader__brand">
+        <span class="preloader__mark">❄</span>
+        <span class="preloader__name">DEEPFROST</span>
+      </div>
+      <div class="preloader__bar"><span class="preloader__fill" id="preloaderFill"></span></div>
+      <div class="preloader__pct" id="preloaderPct">0</div>
+    </div>
+  </div>
+
+  <!-- ===================== RAIN ===================== -->
+  <canvas class="rain" id="rain" aria-hidden="true"></canvas>
+
+  <!-- ===================== PROGRESS CURSOR DOT ===================== -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+  <!-- ===================== FLOATING CONTROLS ===================== -->
+  <div class="controls" id="controls">
+    <button class="ctrl ctrl--snow is-active" id="snowToggle" aria-label="Toggle snow" aria-pressed="true">
+      <span class="ctrl__ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.5 7.2l15 9.6M19.5 7.2l-15 9.6"/></svg>
+      </span>
+      <span class="ctrl__label">Snow</span>
+    </button>
+    <button class="ctrl ctrl--rain" id="rainToggle" aria-label="Toggle rain" aria-pressed="false">
+      <span class="ctrl__ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19v2M12 19v3M16 19v2"/><path d="M6.5 15a4.5 4.5 0 0 1-.5-8.98 6 6 0 0 1 11.64 1.5A3.75 3.75 0 0 1 17.5 15h-11z"/></svg>
+      </span>
+      <span class="ctrl__label">Rain</span>
+    </button>
+    <button class="ctrl ctrl--aurora" id="auroraToggle" aria-label="Toggle northern lights" aria-pressed="false" disabled>
+      <span class="ctrl__ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c2-4 4-2 6-5s3-6 6-6 3 5 6 2"/><path d="M3 12c2-3 4-1.5 6-4s3-5 6-5 3 4 6 1.5"/></svg>
+      </span>
+      <span class="ctrl__label">Aurora</span>
+    </button>
+    <button class="ctrl ctrl--audio" id="audioToggle" aria-label="Play calm ambient sound" aria-pressed="false">
+      <span class="ctrl__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="ctrl__label">Calm sound</span>
+    </button>
+  </div>
+
+  <audio id="ambientAudio" src="audio/ambient.mp3" loop preload="auto"></audio>
+
+  <!-- ===================== TOP NAV ===================== -->
+  <header class="topbar" id="topbar">
+    <nav class="topbar__left">
+      <button class="pill" data-nav="hero">HOME</button>
+      <button class="pill pill--ghost" data-nav="house">THE HOUSE</button>
+      <button class="pill pill--ghost" id="megaToggle" aria-expanded="false" aria-controls="mega">MENU +</button>
+    </nav>
+
+    <a class="brand" data-nav="hero" href="#hero" aria-label="DEEPFROST home">
+      <span class="brand__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 11.5 12 4l9 7.5" /><path d="M5 10v9h14v-9" /><path d="M10 19v-5h4v5" />
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__title">Deepfrost</span>
+        <span class="brand__sub">Nordkyn <span class="brand__clock" id="brandClock" aria-hidden="true"></span></span>
+      </span>
+    </a>
+
+    <nav class="topbar__right">
+      <a class="link" href="https://t.me/BenutzeR" target="_blank" rel="noopener">TELEGRAM</a>
+      <button class="link link--cta" data-nav="contact">ENQUIRE <span class="arrow">&rarr;</span></button>
+    </nav>
+
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- ===================== MOBILE MENU ===================== -->
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <button class="mobile-menu__item" data-nav="hero">Home</button>
+    <button class="mobile-menu__item" data-nav="house">The House</button>
+    <button class="mobile-menu__item" data-nav="model">3D House</button>
+    <button class="mobile-menu__item" data-nav="journal">Journal</button>
+    <button class="mobile-menu__item" data-nav="photos">Gallery</button>
+    <button class="mobile-menu__item" data-nav="explore">Explore</button>
+    <button class="mobile-menu__item" data-nav="contact">Enquire</button>
+    <a class="mobile-menu__item" href="https://t.me/BenutzeR" target="_blank" rel="noopener">Telegram</a>
+  </div>
+
+  <!-- ===================== MEGA MENU ===================== -->
+  <div class="mega" id="mega" aria-hidden="true">
+    <button class="mega__close" id="megaClose" aria-label="Close menu">&times;</button>
+    <div class="mega__grid">
+      <button class="tile" data-nav="hero"><img src="https://images.unsplash.com/photo-1632988281686-514932dff2dc?q=70&w=700&auto=format&fit=crop" alt="" loading="lazy" /><span>Home</span></button>
+      <button class="tile" data-nav="house"><img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=70&w=700&auto=format&fit=crop" alt="" loading="lazy" /><span>The House</span></button>
+      <button class="tile" data-nav="journal"><img src="https://images.unsplash.com/photo-1741217758931-55ae63c6b5a2?q=70&w=700&auto=format&fit=crop" alt="" loading="lazy" /><span>Journal</span></button>
+      <button class="tile" data-nav="photos"><img src="https://images.unsplash.com/photo-1520338801623-6b88fe32bbf2?q=70&w=700&auto=format&fit=crop" alt="" loading="lazy" /><span>Gallery</span></button>
+      <button class="tile" data-nav="explore"><img src="https://images.unsplash.com/photo-1679888669342-d37cad2050d3?q=70&w=700&auto=format&fit=crop" alt="" loading="lazy" /><span>Explore</span></button>
+      <button class="tile" data-nav="contact"><img src="https://images.unsplash.com/photo-1710762634126-4c0e8fba44d8?q=70&w=700&auto=format&fit=crop" alt="" loading="lazy" /><span>Enquire</span></button>
+      <button class="tile tile--wide" data-nav="model"><img src="img/model-preview.jpg" alt="A stylised illustration of the black timber cabin's 3D model" loading="lazy" /><span>The house in 3D</span></button>
+    </div>
+  </div>
+
+  <!-- ===================== VIEWER (articles + photos) ===================== -->
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerTitle" aria-hidden="true">
+    <div class="viewer__panel">
+      <button class="viewer__close" id="viewerClose" aria-label="Close">&times;</button>
+      <img class="viewer__img" id="viewerImg" alt="" />
+      <div class="viewer__body">
+        <p class="viewer__tag" id="viewerTag"></p>
+        <h3 class="viewer__title" id="viewerTitle"></h3>
+        <div class="viewer__text" id="viewerText"></div>
+        <div class="viewer__nav">
+          <button type="button" id="viewerPrev" aria-label="Previous">&larr;</button>
+          <span id="viewerCount"></span>
+          <button type="button" id="viewerNext" aria-label="Next">&rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SIDE RAIL + DRIFTING CRYSTALS ===================== -->
+  <nav class="rail" id="rail" aria-label="Page sections"></nav>
+  <div class="drift" id="drift" aria-hidden="true"></div>
+
+  <main>
+    <!-- ===================== HERO ===================== -->
+    <section class="hero" id="hero">
+      <div class="hero__media" id="heroMedia">
+        <img
+          src="https://images.unsplash.com/photo-1780995174125-cce16722229b?q=80&w=2400&auto=format&fit=crop"
+          alt="Snow-covered cabins on a Norwegian fjord beneath towering winter mountains"
+          id="heroImg" />
+        <img
+          src="https://images.unsplash.com/photo-1767076375923-afcbc92bc5a3?q=80&w=2400&auto=format&fit=crop"
+          alt="The same fjord at night under the northern lights, village windows lit along the water"
+          id="heroImgAurora" />
+        <div class="hero__scrim"></div>
+      </div>
+      <canvas class="hero__weatherfx" id="heroWeatherFx" aria-hidden="true"></canvas>
+      <div class="hero__aurora" id="heroAurora" aria-hidden="true">
+        <div class="hero__aurora-inner" id="heroAuroraInner">
+          <div class="hero__aurora-stars" id="heroAuroraStars"></div>
+          <div class="hero__aurora-band hero__aurora-band--1"></div>
+          <div class="hero__aurora-band hero__aurora-band--2"></div>
+          <div class="hero__aurora-band hero__aurora-band--3"></div>
+        </div>
+      </div>
+      <canvas class="hero__frost" id="heroFrost" aria-hidden="true"></canvas>
+      <div class="hero__hint" id="heroHint">Wipe the frosted glass &#9995;</div>
+
+      <div class="hero__content">
+        <div class="hero__copy">
+          <p class="hero__eyebrow">Nordkyn &middot; 70°N</p>
+          <h1 class="hero__title">A house<br />made of<br /><em>weather.</em></h1>
+          <p class="hero__lead">Black timber, eleven metres of glass, and the fjord doing the talking.</p>
+          <p class="hero__conditions" id="heroConditions" aria-live="polite">&minus;6&deg;C &middot; wind 14 m/s &middot; snow over the fjord</p>
+          <button class="hero__enter" data-nav="house" id="heroEnter">
+            <span>Enter the house</span>
+            <span class="hero__enter-arrow">&rarr;</span>
+            <canvas class="hero__enter-snow" id="heroEnterSnow" aria-hidden="true"></canvas>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero__scroll" data-nav="house">
+        <span>Scroll</span>
+        <span class="hero__scroll-line"></span>
+      </div>
+    </section>
+
+    <!-- ===================== THE HOUSE / GALLERY ===================== -->
+    <section class="house" id="house">
+      <div class="house__stage">
+        <!-- image layers injected / toggled by JS -->
+        <div class="house__layer house__layer--a is-active" id="layerA"></div>
+        <div class="house__layer house__layer--b" id="layerB"></div>
+        <div class="house__vignette"></div>
+
+        <!-- top label -->
+        <div class="house__index">
+          <span class="house__index-current" id="roomIndex">01</span>
+          <span class="house__index-sep">/</span>
+          <span class="house__index-total" id="roomTotal">05</span>
+        </div>
+
+        <!-- nav arrows -->
+        <button class="house__arrow house__arrow--prev" id="prevRoom" aria-label="Previous room">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7" /></svg>
+        </button>
+        <button class="house__arrow house__arrow--next" id="nextRoom" aria-label="Next room">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+
+        <!-- glass info card -->
+        <div class="roomcard" id="roomcard">
+          <div class="roomcard__head">
+            <h2 class="roomcard__title" id="roomTitle">The lounge</h2>
+            <span class="roomcard__area" id="roomArea">46 m²</span>
+          </div>
+          <p class="roomcard__lead" id="roomLead">Eleven metres of glass facing north up the fjord.</p>
+          <p class="roomcard__desc" id="roomDesc">A wood stove, two deep sofas, a sheepskin chair and nothing on the walls, because the weather is the picture.</p>
+          <div class="roomcard__actions" id="roomActions"></div>
+        </div>
+
+        <!-- dots -->
+        <div class="house__dots" id="roomDots"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 3D MODEL ===================== -->
+    <section class="page model" id="model">
+      <p class="section-eyebrow">3D &middot; drag to turn</p>
+      <h2 class="page__title">The house on its rock</h2>
+      <div class="model__stage" id="modelStage">
+        <p class="model__fallback" id="modelFallback" hidden>The 3D view needs WebGL and an internet connection.</p>
+        <p class="model__walkhint" id="modelWalkHint" hidden>WASD or arrows to walk &middot; drag to look &middot; open the door to go inside</p>
+
+        <div class="model__intro" id="modelIntro">
+          <h3>The house on its rock</h3>
+          <p>Step inside and look around, or just turn it in your hands.</p>
+          <button type="button" id="modelIntroEnter" class="btn-reserve btn-reserve--sm">Step inside &rarr;</button>
+          <button type="button" id="modelIntroLook" class="model__intro-alt">Just look around</button>
+        </div>
+
+        <div class="model__death" id="modelDeath" hidden>
+          <p>You fell into the icy fjord.</p>
+          <button type="button" id="modelRespawn" class="btn-reserve btn-reserve--sm">Climb back out</button>
+        </div>
+
+        <div class="model__tools">
+          <button type="button" id="modelOut" aria-label="Zoom out">&minus;</button>
+          <button type="button" id="modelIn" aria-label="Zoom in">+</button>
+          <button type="button" id="modelLights" class="is-on" aria-pressed="true">Lights</button>
+          <button type="button" id="modelSpin" class="is-on" aria-pressed="true">Spin</button>
+          <button type="button" id="modelDoor" aria-pressed="false">Door</button>
+          <button type="button" id="modelWalk" aria-pressed="false">Walk in</button>
+          <button type="button" id="modelFull" aria-label="Full screen">&#x26F6;</button>
+        </div>
+      </div>
+      <p class="page__credit">A stylised illustration, not an architectural plan.</p>
+    </section>
+
+    <!-- ===================== JOURNAL ===================== -->
+    <section class="page" id="journal">
+      <p class="section-eyebrow">Journal &middot; notes from the north</p>
+      <h2 class="page__title">Things worth knowing</h2>
+      <div class="cards" id="journalGrid"></div>
+    </section>
+
+    <!-- ===================== PHOTO GALLERY ===================== -->
+    <section class="page page--alt" id="photos">
+      <p class="section-eyebrow">Gallery</p>
+      <h2 class="page__title">The north in pictures</h2>
+      <div class="chips" id="photoFilters"></div>
+      <div class="shots" id="photoGrid"></div>
+      <p class="page__credit">Photos of northern landscapes via Unsplash.</p>
+    </section>
+
+    <!-- ===================== EXPLORE ===================== -->
+    <section class="page" id="explore">
+      <p class="section-eyebrow">Explore</p>
+      <h2 class="page__title">Beyond the front door</h2>
+      <div class="cards" id="exploreGrid"></div>
+    </section>
+
+    <!-- ===================== CONTACT / ENQUIRE ===================== -->
+    <section class="contact" id="contact">
+      <div class="contact__wrap">
+        <div class="contact__left">
+          <p class="section-eyebrow">Enquire · Book a stay</p>
+          <h2 class="contact__brand">DEEPFROST</h2>
+          <p class="contact__place">Nordkyn, Norway &middot; 70°N</p>
+          <p class="contact__note">Nights are limited through the dark season. Send your dates and we'll hold the fjord for you — by email or Telegram.</p>
+          <a class="contact__email" href="mailto:sergijbutikov46@gmail.com">sergijbutikov46@gmail.com</a>
+          <div class="contact__socials">
+            <a href="https://t.me/BenutzeR" target="_blank" rel="noopener" class="contact__social">Telegram</a>
+            <a href="mailto:sergijbutikov46@gmail.com" class="contact__social">Email</a>
+          </div>
+        </div>
+
+        <form class="contact__form" id="contactForm" novalidate>
+          <div class="field">
+            <label for="cname">Name</label>
+            <input type="text" id="cname" name="cname" placeholder="Your name" required />
+            <span class="field__err" data-err="cname"></span>
+          </div>
+          <div class="field">
+            <label for="cemail">Email</label>
+            <input type="email" id="cemail" name="cemail" placeholder="you@email.com" required />
+            <span class="field__err" data-err="cemail"></span>
+          </div>
+          <div class="field">
+            <label for="cmsg">Your request</label>
+            <textarea id="cmsg" name="cmsg" rows="4" placeholder="Your dates, number of guests, and anything else…" required></textarea>
+            <span class="field__err" data-err="cmsg"></span>
+          </div>
+          <!-- spam trap: people never see it, bots tick it -->
+          <input type="checkbox" name="botcheck" id="cbot" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
+          <button type="submit" class="btn-reserve btn-reserve--sm" id="contactSubmit">SEND REQUEST <span class="arrow">&rarr;</span></button>
+          <p class="contact__hint" id="contactHint" aria-live="polite">This opens your mail app with the request addressed to Deepfrost.</p>
+        </form>
+      </div>
+
+      <footer class="footer">
+        <span>© <span id="year"></span> Deepfrost — Nordkyn</span>
+        <span>Designed in the dark season &middot; 70°N</span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- GSAP via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/sections.js"></script>
+  <script src="js/extras.js"></script>
+</body>
+</html>

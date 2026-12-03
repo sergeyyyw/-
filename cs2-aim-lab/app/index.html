@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS2 AIM LAB</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0c0e'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e3262d' stroke-width='3'/%3E%3Crect x='15' y='2' width='2' height='8' fill='%23fff'/%3E%3Crect x='15' y='22' width='2' height='8' fill='%23fff'/%3E%3Crect x='2' y='15' width='8' height='2' fill='%23fff'/%3E%3Crect x='22' y='15' width='8' height='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="main">
+<canvas id="world"></canvas>
+<div id="shade"></div>
+
+<main id="app">
+
+  <!-- ================= ГЛАВНОЕ МЕНЮ ================= -->
+  <section class="screen" id="scr-main" data-screen="main">
+    <div class="main-left">
+      <div class="logo">
+        <span class="logo-cs">CS2</span><span class="logo-slash"></span><span class="logo-title">AIM LAB</span>
+      </div>
+      <div class="logo-sub">Тренажёр стрельбы, наводки и реакции</div>
+
+      <nav class="main-menu">
+        <button class="menu-item" data-go="aim"><span class="mi-index">01</span><span class="mi-text"><b>Aim Trainer</b><small>Появляющиеся мишени · скорость и точность</small></span><span class="mi-arrow">›</span></button>
+        <button class="menu-item" data-go="flick"><span class="mi-index">02</span><span class="mi-text"><b>Flick Trainer</b><small>Резкие наводки на мишени по всему экрану</small></span><span class="mi-arrow">›</span></button>
+        <button class="menu-item" data-go="spray"><span class="mi-index">03</span><span class="mi-text"><b>Spray Trainer</b><small>Паттерны отдачи и контроль спрея</small></span><span class="mi-arrow">›</span></button>
+        <button class="menu-item" data-go="reaction"><span class="mi-index">04</span><span class="mi-text"><b>Reaction Test</b><small>Время реакции в миллисекундах</small></span><span class="mi-arrow">›</span></button>
+        <div class="menu-sep"></div>
+        <div class="menu-row">
+          <button class="menu-item small" data-go="stats"><span class="mi-text"><b>Статистика</b></span></button>
+          <button class="menu-item small" data-go="settings"><span class="mi-text"><b>Настройки</b></span></button>
+          <button class="menu-item small danger" id="btn-exit"><span class="mi-text"><b>Выход</b></span></button>
+        </div>
+      </nav>
+    </div>
+
+    <aside class="main-right">
+      <div class="panel">
+        <div class="panel-title">Профиль</div>
+        <div class="kpi-grid" id="main-kpis"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Последние тренировки</div>
+        <div class="recent" id="main-recent"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Мышь</div>
+        <div class="sens-grid" id="main-sens"></div>
+      </div>
+    </aside>
+
+    <footer class="main-footer">v1.0 · Работает офлайн · Отдельное приложение: не взаимодействует с CS2 и не изменяет игру</footer>
+  </section>
+
+  <!-- ================= AIM TRAINER ================= -->
+  <section class="screen setup" id="scr-aim" data-screen="aim">
+    <header class="scr-head">
+      <button class="btn-back" data-go="main">‹ Назад</button>
+      <div><h1>Aim Trainer</h1><p>Мишени появляются в случайных местах. Уничтожайте их быстрее, чем они исчезнут.</p></div>
+    </header>
+    <div class="setup-body">
+      <div class="panel setup-opts" data-mode="aim">
+        <div class="opt"><label>Сложность</label>
+          <div class="seg" data-opt="difficulty"><button data-val="easy">Лёгкая</button><button data-val="medium" class="on">Средняя</button><button data-val="hard">Сложная</button><button data-val="custom">Своя</button></div>
+        </div>
+        <div class="opt"><label>Длительность</label>
+          <div class="seg" data-opt="duration"><button data-val="30">30 с</button><button data-val="60" class="on">60 с</button><button data-val="90">90 с</button><button data-val="120">120 с</button></div>
+        </div>
+        <div class="opt"><label>Движущиеся мишени</label>
+          <div class="seg" data-opt="moving"><button data-val="0" class="on">Выкл</button><button data-val="1">Вкл</button></div>
+        </div>
+        <div class="custom-opts" data-show-when="difficulty=custom">
+          <div class="opt"><label>Размер мишени <output data-for="size"></output></label><input type="range" data-opt="size" min="0.1" max="0.6" step="0.01" value="0.3"></div>
+          <div class="opt"><label>Мишеней одновременно <output data-for="count"></output></label><input type="range" data-opt="count" min="1" max="6" step="1" value="3"></div>
+          <div class="opt"><label>Время жизни мишени <output data-for="life"></output></label><input type="range" data-opt="life" min="0" max="5000" step="100" value="2000"></div>
+        </div>
+        <button class="btn-primary btn-start" data-start="aim">Начать тренировку</button>
+      </div>
+      <div class="panel setup-info">
+        <div class="panel-title">Как тренироваться</div>
+        <ul class="howto">
+          <li>Кликните по экрану — мышь будет захвачена, начнётся отсчёт 3-2-1.</li>
+          <li>Наводитесь и стреляйте ЛКМ. За быстрое попадание даётся бонус, за промах −10, за упущенную мишень −50.</li>
+          <li>Кольцо вокруг мишени показывает, сколько времени ей осталось.</li>
+          <li>Скорость появления мишеней меняется в настройках. ESC — пауза, R — начать заново.</li>
+        </ul>
+        <div class="panel-title">Рекорды</div>
+        <div class="records" data-records="aim"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FLICK TRAINER ================= -->
+  <section class="screen setup" id="scr-flick" data-screen="flick">
+    <header class="scr-head">
+      <button class="btn-back" data-go="main">‹ Назад</button>
+      <div><h1>Flick Trainer</h1><p>Одна мишень в случайной части экрана. Тренирует резкую и точную наводку.</p></div>
+    </header>
+    <div class="setup-body">
+      <div class="panel setup-opts" data-mode="flick">
+        <div class="opt"><label>Сложность</label>
+          <div class="seg" data-opt="difficulty"><button data-val="easy">Лёгкая</button><button data-val="medium" class="on">Средняя</button><button data-val="hard">Сложная</button></div>
+          <small class="opt-note">Лёгкая — крупные мишени рядом, без таймера. Средняя — 2 с на мишень. Сложная — мелкие мишени на углах до 42°, 1,2 с.</small>
+        </div>
+        <div class="opt"><label>Количество мишеней</label>
+          <div class="seg" data-opt="count"><button data-val="20">20</button><button data-val="30" class="on">30</button><button data-val="50">50</button><button data-val="100">100</button></div>
+        </div>
+        <div class="opt"><label>Режим</label>
+          <div class="seg" data-opt="center"><button data-val="0" class="on">Случайные точки</button><button data-val="1">С возвратом в центр</button></div>
+        </div>
+        <button class="btn-primary btn-start" data-start="flick">Начать тренировку</button>
+      </div>
+      <div class="panel setup-info">
+        <div class="panel-title">Как тренироваться</div>
+        <ul class="howto">
+          <li>Мишень появляется на расстоянии от прицела. Наведитесь одним движением и стреляйте.</li>
+          <li>Измеряется время от появления мишени до попадания.</li>
+          <li>Если мишень вне экрана, на краю появится красная стрелка.</li>
+          <li>Режим «с возвратом в центр» чередует серые мишени в центре и цветные по краям — как при выходе из-за угла.</li>
+        </ul>
+        <div class="panel-title">Рекорды</div>
+        <div class="records" data-records="flick"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SPRAY TRAINER ================= -->
+  <section class="screen setup" id="scr-spray" data-screen="spray">
+    <header class="scr-head">
+      <button class="btn-back" data-go="main">‹ Назад</button>
+      <div><h1>Spray Trainer</h1><p>Изучите паттерн отдачи, затем отработайте компенсацию очередями по мишени.</p></div>
+    </header>
+    <div class="setup-body">
+      <div class="panel setup-opts" data-mode="spray">
+        <div class="opt"><label>Оружие</label>
+          <div class="seg" data-opt="weapon"><button data-val="ak47" class="on">AK-47</button><button data-val="m4a4">M4A4</button><button data-val="m4a1s">M4A1-S</button><button data-val="ump45">UMP-45</button></div>
+        </div>
+        <div class="opt"><label>Размер мишени</label>
+          <div class="seg" data-opt="difficulty"><button data-val="easy">Большая</button><button data-val="medium" class="on">Средняя</button><button data-val="hard">Маленькая</button></div>
+        </div>
+        <div class="opt"><label>Очередей в тренировке</label>
+          <div class="seg" data-opt="sprays"><button data-val="5">5</button><button data-val="10" class="on">10</button><button data-val="20">20</button></div>
+        </div>
+        <div class="opt"><label>Подсказка-призрак (куда вести прицел)</label>
+          <div class="seg" data-opt="ghost"><button data-val="1" class="on">Вкл</button><button data-val="0">Выкл</button></div>
+        </div>
+        <div class="opt"><label>Случайный разброс пуль</label>
+          <div class="seg" data-opt="spread"><button data-val="0" class="on">Выкл</button><button data-val="1">Вкл</button></div>
+        </div>
+        <button class="btn-primary btn-start" data-start="spray">Начать практику</button>
+      </div>
+      <div class="panel setup-info study">
+        <div class="panel-title">Паттерн отдачи</div>
+        <canvas id="study-canvas"></canvas>
+        <div class="study-controls">
+          <button class="btn" id="study-play">▶ Воспроизвести</button>
+          <input type="range" id="study-slider" min="0" max="30" step="1" value="30" title="Количество пуль">
+          <label class="check"><input type="checkbox" id="study-comp" checked> Компенсация</label>
+          <label class="check"><input type="checkbox" id="study-nums" checked> Номера</label>
+        </div>
+        <div class="study-info" id="study-info"></div>
+        <small class="opt-note">Красные точки — куда летят пули без компенсации. Зелёная линия — как вести мышь, чтобы все пули попали в точку прицела. Паттерны учебные и приближённые.</small>
+        <div class="panel-title">Рекорды</div>
+        <div class="records" data-records="spray"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= REACTION TEST ================= -->
+  <section class="screen" id="scr-reaction" data-screen="reaction">
+    <header class="scr-head">
+      <button class="btn-back" data-go="main">‹ Назад</button>
+      <div><h1>Reaction Test</h1><p>Дождитесь зелёного сигнала и кликните как можно быстрее.</p></div>
+    </header>
+    <div class="reaction-body">
+      <div id="react-area" class="react-area idle">
+        <div class="ra-big" id="ra-big">Нажмите, чтобы начать</div>
+        <div class="ra-small" id="ra-small"></div>
+        <div class="ra-dots" id="ra-dots"></div>
+      </div>
+      <aside class="panel react-side">
+        <div class="panel-title">Личный рекорд</div>
+        <div class="big-num" id="ra-best">—</div>
+        <div class="react-mini">
+          <div><span>Среднее (10 серий)</span><b id="ra-avg">—</b></div>
+          <div><span>Всего попыток</span><b id="ra-count">0</b></div>
+        </div>
+        <div class="panel-title">История серий</div>
+        <ol class="ra-history" id="ra-history"></ol>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= СТАТИСТИКА ================= -->
+  <section class="screen" id="scr-stats" data-screen="stats">
+    <div class="scroll">
+      <header class="scr-head">
+        <button class="btn-back" data-go="main">‹ Назад</button>
+        <div><h1>Статистика</h1><p>Все данные хранятся локально на этом компьютере.</p></div>
+      </header>
+      <div class="tabs" id="stats-tabs">
+        <button data-tab="all" class="on">Все режимы</button>
+        <button data-tab="aim">Aim</button>
+        <button data-tab="flick">Flick</button>
+        <button data-tab="spray">Spray</button>
+        <button data-tab="reaction">Reaction</button>
+      </div>
+      <div class="kpi-row" id="stats-kpis"></div>
+      <div class="chart-row">
+        <div class="panel chart-panel"><div class="panel-title" id="chart1-title">Очки</div><canvas id="chart1"></canvas></div>
+        <div class="panel chart-panel"><div class="panel-title" id="chart2-title">Точность</div><canvas id="chart2"></canvas></div>
+      </div>
+      <div class="panel history-panel">
+        <div class="panel-title">История тренировок</div>
+        <div class="table-wrap"><table id="history-table"></table></div>
+      </div>
+      <div class="stats-actions">
+        <button class="btn" id="btn-export">Экспорт в файл</button>
+        <label class="btn">Импорт из файла<input type="file" id="file-import" accept=".json,application/json" hidden></label>
+        <button class="btn danger" id="btn-reset">Сбросить статистику</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= НАСТРОЙКИ ================= -->
+  <section class="screen" id="scr-settings" data-screen="settings">
+    <div class="scroll">
+      <header class="scr-head">
+        <button class="btn-back" data-go="main">‹ Назад</button>
+        <div><h1>Настройки</h1><p>Сохраняются автоматически.</p></div>
+      </header>
+      <div class="settings-grid">
+        <div class="panel">
+          <div class="panel-title">Мышь</div>
+          <div class="set-row">
+            <label>Чувствительность (как в CS2)</label>
+            <div class="set-ctrl"><input type="range" data-setting="sensitivity" min="0.05" max="8" step="0.01"><input type="number" data-setting="sensitivity" min="0.05" max="10" step="0.01"></div>
+          </div>
+          <div class="set-row">
+            <label>DPI мыши</label>
+            <div class="set-ctrl"><input type="number" data-setting="dpi" min="100" max="32000" step="50"></div>
+          </div>
+          <div class="set-row info"><label>Итог</label><b id="cm360"></b></div>
+          <div class="set-row">
+            <label>Сырой ввод (без ускорения Windows)</label>
+            <div class="set-ctrl"><input type="checkbox" class="switch" data-setting="rawInput"></div>
+          </div>
+          <small class="opt-note">Чувствительность 1:1 с CS2 (m_yaw 0.022) и тот же угол обзора. Перенесите значение sensitivity из игры.</small>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Прицел</div>
+          <canvas id="xhair-preview"></canvas>
+          <div class="set-row"><label>Длина <output data-setting-out="crosshairSize"></output></label><div class="set-ctrl"><input type="range" data-setting="crosshairSize" min="0" max="30" step="0.5"></div></div>
+          <div class="set-row"><label>Толщина <output data-setting-out="crosshairThickness"></output></label><div class="set-ctrl"><input type="range" data-setting="crosshairThickness" min="0.5" max="8" step="0.5"></div></div>
+          <div class="set-row"><label>Зазор <output data-setting-out="crosshairGap"></output></label><div class="set-ctrl"><input type="range" data-setting="crosshairGap" min="-4" max="15" step="0.5"></div></div>
+          <div class="set-row">
+            <label>Цвет</label>
+            <div class="set-ctrl swatches">
+              <button class="swatch" data-color="#4dff7a" style="--c:#4dff7a" title="Зелёный"></button>
+              <button class="swatch" data-color="#00e5ff" style="--c:#00e5ff" title="Голубой"></button>
+              <button class="swatch" data-color="#ffe14d" style="--c:#ffe14d" title="Жёлтый"></button>
+              <button class="swatch" data-color="#ff3df0" style="--c:#ff3df0" title="Розовый"></button>
+              <button class="swatch" data-color="#ffffff" style="--c:#ffffff" title="Белый"></button>
+              <input type="color" data-setting="crosshairColor" title="Свой цвет">
+            </div>
+          </div>
+          <div class="set-row"><label>Точка в центре</label><div class="set-ctrl"><input type="checkbox" class="switch" data-setting="crosshairDot"></div></div>
+          <div class="set-row"><label>Обводка</label><div class="set-ctrl"><input type="checkbox" class="switch" data-setting="crosshairOutline"></div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Игра</div>
+          <div class="set-row"><label>Скорость появления мишеней <output data-setting-out="spawnSpeed"></output></label><div class="set-ctrl"><input type="range" data-setting="spawnSpeed" min="0.5" max="2" step="0.05"></div></div>
+          <small class="opt-note">Больше — мишени живут меньше и появляются чаще (Aim и Flick).</small>
+          <div class="set-row"><label>Полноэкранный режим</label><div class="set-ctrl"><input type="checkbox" class="switch" data-setting="fullscreen"></div></div>
+          <div class="set-row"><label>Показывать FPS</label><div class="set-ctrl"><input type="checkbox" class="switch" data-setting="showFps"></div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Звук</div>
+          <div class="set-row"><label>Звуковые эффекты</label><div class="set-ctrl"><input type="checkbox" class="switch" data-setting="sound"></div></div>
+          <div class="set-row"><label>Громкость <output data-setting-out="volume"></output></label><div class="set-ctrl"><input type="range" data-setting="volume" min="0" max="1" step="0.05"></div></div>
+          <div class="set-row"><label>Проверка</label><div class="set-ctrl"><button class="btn" id="btn-sound-test">Проиграть звук</button></div></div>
+          <div class="settings-reset"><button class="btn danger" id="btn-settings-reset">Сбросить настройки</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ИГРА ================= -->
+  <section class="screen" id="scr-game" data-screen="game">
+    <div id="hud" class="hud"></div>
+    <div id="game-overlay" class="game-overlay" data-state="idle">
+      <div class="go-card" id="go-ready">
+        <div class="go-kicker">Готовы?</div>
+        <h2 id="go-title">Aim Trainer</h2>
+        <p id="go-sub"></p>
+        <div class="go-click">Кликните, чтобы начать</div>
+        <small>Мышь будет захвачена · ESC — пауза · R — заново</small>
+      </div>
+      <div class="go-card" id="go-pause">
+        <div class="go-kicker">Пауза</div>
+        <h2>Тренировка остановлена</h2>
+        <div class="go-buttons">
+          <button class="btn-primary" id="btn-resume">Продолжить</button>
+          <button class="btn" id="btn-restart">Начать заново</button>
+          <button class="btn" id="btn-quit">Выйти из режима</button>
+        </div>
+      </div>
+    </div>
+    <div class="game-hint">ESC — пауза · R — заново</div>
+  </section>
+
+  <!-- ================= РЕЗУЛЬТАТЫ ================= -->
+  <section class="screen" id="scr-results" data-screen="results">
+    <div class="results-card panel">
+      <div class="res-kicker">Тренировка завершена</div>
+      <div class="res-mode" id="res-mode"></div>
+      <div class="res-score"><span id="res-score">0</span><small id="res-score-label">очков</small></div>
+      <div class="res-badge" id="res-badge">★ Новый рекорд</div>
+      <div class="res-grid" id="res-grid"></div>
+      <div class="res-actions">
+        <button class="btn-primary" id="res-again">Ещё раз (R)</button>
+        <button class="btn" id="res-setup">Настройки режима</button>
+        <button class="btn" id="res-menu">Главное меню</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="modal">
+  <div class="modal-card">
+    <h3 id="modal-title"></h3>
+    <p id="modal-text"></p>
+    <div class="modal-actions">
+      <button class="btn" id="modal-cancel">Отмена</button>
+      <button class="btn-primary" id="modal-ok">OK</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="js/core/util.js"></script>
+<script src="js/core/storage.js"></script>
+<script src="js/core/settings.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/data/weapons.js"></script>
+<script src="js/core/engine.js"></script>
+<script src="js/modes/aim.js"></script>
+<script src="js/modes/flick.js"></script>
+<script src="js/modes/spray.js"></script>
+<script src="js/modes/reaction.js"></script>
+<script src="js/ui/stats.js"></script>
+<script src="js/ui/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
