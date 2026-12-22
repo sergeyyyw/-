@@ -1,0 +1,151 @@
+{
+  "name": "NeonIndustries",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMaxZoomDistance": 90,
+        "CharacterWalkSpeed": 22
+      },
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 256,
+        "StreamingTargetRadius": 1024,
+        "FallenPartsDestroyHeight": -200
+      },
+      "Map": {
+        "$path": "assets/Map.rbxm"
+      },
+      "Terrain": {
+        "$className": "Terrain",
+        "Clouds": {
+          "$className": "Clouds",
+          "$properties": {
+            "Cover": 0.56,
+            "Density": 0.42,
+            "Color": [
+              0.86,
+              0.72,
+              0.86
+            ]
+          }
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future",
+        "ClockTime": 18.1,
+        "GeographicLatitude": 34,
+        "Brightness": 2.4,
+        "EnvironmentDiffuseScale": 1,
+        "EnvironmentSpecularScale": 1,
+        "GlobalShadows": true,
+        "ShadowSoftness": 0.25,
+        "Ambient": [
+          0.17,
+          0.16,
+          0.25
+        ],
+        "OutdoorAmbient": [
+          0.31,
+          0.29,
+          0.43
+        ],
+        "ExposureCompensation": 0.15
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.31,
+          "Offset": 0.18,
+          "Color": [
+            0.78,
+            0.68,
+            0.86
+          ],
+          "Decay": [
+            0.36,
+            0.27,
+            0.52
+          ],
+          "Glare": 0.35,
+          "Haze": 1.7
+        }
+      },
+      "Sky": {
+        "$className": "Sky",
+        "$properties": {
+          "StarCount": 4500,
+          "SunAngularSize": 14,
+          "MoonAngularSize": 11,
+          "CelestialBodiesShown": true
+        }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.75,
+          "Size": 30,
+          "Threshold": 1.15
+        }
+      },
+      "Color": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Brightness": 0.02,
+          "Contrast": 0.12,
+          "Saturation": 0.14,
+          "TintColor": [
+            0.98,
+            0.97,
+            1
+          ]
+        }
+      },
+      "SunRays": {
+        "$className": "SunRaysEffect",
+        "$properties": {
+          "Intensity": 0.06,
+          "Spread": 0.7
+        }
+      },
+      "DepthOfField": {
+        "$className": "DepthOfFieldEffect",
+        "$properties": {
+          "FarIntensity": 0.12,
+          "FocusDistance": 60,
+          "InFocusRadius": 160,
+          "NearIntensity": 0
+        }
+      }
+    },
+    "Players": {
+      "$properties": {
+        "MaxPlayers": 6
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
+      }
+    }
+  }
+}
